@@ -1,7 +1,7 @@
 {
   "name": "md-ion",
   "main": "./lib/main",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Live Markdown for Pulsar: notes look rendered while you write, and only the line under the cursor shows its Markdown. Wikilinks, callouts, highlights, footnotes, csv tables and pasted images. Part of the Ion family, also works in Ion Code.",
   "keywords": [
     "markdown",

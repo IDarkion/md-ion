@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- Fix: `[[wikilinks]]` to notes in the project were not found when Pulsar started with no folder open (the file index never rebuilt after a folder was added).
+
 ## 0.9.0
 
 First release on the Pulsar package registry.
