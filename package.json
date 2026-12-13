@@ -1,0 +1,75 @@
+{
+  "name": "md-ion",
+  "main": "./lib/main",
+  "version": "0.9.0",
+  "description": "Live Markdown for Pulsar: notes look rendered while you write, and only the line under the cursor shows its Markdown. Wikilinks, callouts, highlights, footnotes, csv tables and pasted images. Part of the Ion family, also works in Ion Code.",
+  "keywords": [
+    "markdown",
+    "live-preview",
+    "notes",
+    "wikilinks",
+    "csv",
+    "ion"
+  ],
+  "repository": "https://github.com/IDarkion/md-ion",
+  "license": "MIT",
+  "engines": {
+    "atom": ">=1.100.0 <2.0.0"
+  },
+  "deserializers": {
+    "MDVivoVista": "deserializarVista"
+  },
+  "configSchema": {
+    "rainbowCsv": {
+      "title": "Rainbow csv blocks",
+      "type": "boolean",
+      "default": true,
+      "order": 1,
+      "description": "Color each column of ```csv blocks."
+    },
+    "imageFolder": {
+      "title": "Image folder",
+      "type": "string",
+      "default": "Resource",
+      "order": 2,
+      "description": "Folder, next to the note, where pasted or dropped images are saved."
+    },
+    "imageLinkStyle": {
+      "title": "Image link style",
+      "type": "string",
+      "default": "markdown",
+      "enum": [
+        "markdown",
+        "wiki"
+      ],
+      "order": 3,
+      "description": "markdown = ![](Resource/img.png) · wiki = ![[Resource/img.png]]"
+    },
+    "pageView": {
+      "title": "Page view",
+      "type": "boolean",
+      "default": true,
+      "order": 4,
+      "description": "Show the note as a page with a border and shadow. Off = flat background."
+    },
+    "maxWidth": {
+      "title": "Maximum text width",
+      "type": "integer",
+      "default": 820,
+      "minimum": 0,
+      "order": 5,
+      "description": "Maximum width of the text in pixels (0 = no limit)."
+    }
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.0",
+    "@codemirror/commands": "^6.8.0",
+    "@codemirror/lang-markdown": "^6.3.0",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/language-data": "^6.5.0",
+    "@codemirror/search": "^6.5.0",
+    "@codemirror/state": "^6.5.0",
+    "@codemirror/view": "^6.36.0",
+    "@lezer/highlight": "^1.2.0"
+  }
+}

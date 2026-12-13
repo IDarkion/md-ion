@@ -1,0 +1,261 @@
+@import "ui-variables";
+@import "syntax-variables";
+
+// arcoíris: un color por columna (paleta según tema claro u oscuro)
+@arco-oscuro: #e06c75, #e5c07b, #98c379, #56b6c2, #61afef, #c678dd, #d19a66, #7ec699, #f78c6c, #ab9df2;
+@arco-claro: #c0392b, #9a6700, #2e7d32, #00838f, #1565c0, #8e24aa, #b35900, #00796b, #d84315, #5e35b1;
+.arco-paleta() when (lightness(@syntax-background-color) < 50%) { @arco: @arco-oscuro; }
+.arco-paleta() when (lightness(@syntax-background-color) >= 50%) { @arco: @arco-claro; }
+.arco(@pre; @i: 1) when (@i <= 10) {
+  .arco-paleta();
+  @n: (@i - 1);
+  .@{pre}@{n} { color: extract(@arco, @i); }
+  .arco(@pre; (@i + 1));
+}
+
+// colores del texto y de la sintaxis según tema claro u oscuro
+.mv-colores() when (lightness(@syntax-background-color) < 50%) {
+  --mv-h1: #6fdc9e; --mv-h2: #5cc8be; --mv-h3: #7fb4ff; --mv-h4: #e5c07b; --mv-ion: #4fbf7e; --mv-ion-suave: #9bf0bc;
+  --mv-negrita: #f2f2f2; --mv-cursiva: #dcdcdc; --mv-codigo: #ff9e8a; --mv-marca: #5c6370;
+  --mv-s-clave: #c678dd; --mv-s-cadena: #98c379; --mv-s-numero: #d19a66; --mv-s-comentario: #7f848e;
+  --mv-s-funcion: #61afef; --mv-s-tipo: #e5c07b; --mv-s-propiedad: #e06c75; --mv-s-signo: #9aa3b2;
+  --mv-codigo-fondo: fade(#000, 22%); --mv-cita-fondo: fade(#4fbf7e, 7%);
+  --mv-resaltado: fade(#e5c07b, 30%);
+  --co-azul: #6aa8ff; --co-cian: #4fd1c5; --co-verde: #5fd38d; --co-amarillo: #e5c07b; --co-naranja: #f0a35e; --co-rojo: #f07178; --co-morado: #c792ea; --co-gris: #9aa3b2;
+  --mv-fondo: darken(@syntax-background-color, 2.5%); --mv-texto: #d4d8df;
+  // barras, hoja y líneas salen del fondo: siguen solas al tema (y a las opciones en vivo de Ion)
+  --mv-barra: color-mix(in srgb, var(--mv-fondo), #000 28%); --mv-hoja: color-mix(in srgb, var(--mv-fondo), #fff 3.5%);
+  --mv-linea: color-mix(in srgb, var(--mv-fondo), #fff 11%); --mv-boton: color-mix(in srgb, var(--mv-fondo), #fff 7%); --mv-sombra: rgba(0, 0, 0, .35);
+}
+.mv-colores() when (lightness(@syntax-background-color) >= 50%) {
+  --mv-h1: #1d8a4e; --mv-h2: #11796f; --mv-h3: #2d6cc4; --mv-h4: #8a5a00; --mv-ion: #2f9e5f; --mv-ion-suave: #1d8a4e;
+  --mv-negrita: #111; --mv-cursiva: #333; --mv-codigo: #c2410c; --mv-marca: #a0a7b4;
+  --mv-s-clave: #a626a4; --mv-s-cadena: #50a14f; --mv-s-numero: #986801; --mv-s-comentario: #8a8f98;
+  --mv-s-funcion: #4078f2; --mv-s-tipo: #c18401; --mv-s-propiedad: #e45649; --mv-s-signo: #616975;
+  --mv-codigo-fondo: fade(#000, 5%); --mv-cita-fondo: fade(#2f9e5f, 6%);
+  --mv-resaltado: fade(#f5c400, 38%);
+  --co-azul: #1f6fd6; --co-cian: #0e8f86; --co-verde: #1f8a4c; --co-amarillo: #a66f00; --co-naranja: #c25f00; --co-rojo: #c93a3a; --co-morado: #8b3fc0; --co-gris: #5f6672;
+  --mv-fondo: mix(#fcfbf8, @syntax-background-color, 35%); --mv-texto: #24292f;
+  --mv-barra: color-mix(in srgb, var(--mv-fondo), #000 5%); --mv-hoja: color-mix(in srgb, var(--mv-fondo), #fff 70%);
+  --mv-linea: color-mix(in srgb, var(--mv-fondo), #000 13%); --mv-boton: color-mix(in srgb, var(--mv-fondo), #fff 60%); --mv-sombra: rgba(0, 0, 0, .10);
+}
+
+.md-vivo {
+  .mv-colores();
+  --mv-suave: @text-color-subtle;
+  --mv-acento: @text-color-info;
+  --mv-borde: @base-border-color;
+  --mv-mono: "Cascadia Code", Consolas, monospace;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--mv-fondo);
+  color: var(--mv-texto);
+
+  // barra de herramientas (arriba), como la de CSV Vivo
+  .md-vivo-barra {
+    flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 4px; padding: 5px 8px; // angosta: pasa a dos filas
+    background: var(--mv-barra); border-bottom: 1px solid var(--mv-linea);
+  }
+  .md-vivo-grupo { display: flex; align-items: center; gap: 1px; padding: 0 5px; border-right: 1px solid var(--mv-linea); flex: none; }
+  .md-vivo-grupo:first-child { padding-left: 0; }
+  .md-vivo-hueco + .md-vivo-grupo { border-right: 0; }
+  .md-vivo-hueco { flex: 1; min-width: 8px; }
+  .md-vivo-tipo {
+    min-width: 104px; height: 26px; padding: 0 9px; display: flex; align-items: center; border-radius: 5px;
+    border: 1px solid var(--mv-linea); background: var(--mv-fondo); color: var(--mv-ion-suave);
+    font: 600 12px "Segoe UI", system-ui, sans-serif; white-space: nowrap;
+  }
+  .md-vivo-boton {
+    height: 28px; min-width: 28px; padding: 0 6px; border: 0; border-radius: 6px;
+    background: none; color: var(--mv-texto); opacity: .82; cursor: pointer;
+    display: grid; place-items: center; flex: none;
+    font: 700 12px "Segoe UI", system-ui, sans-serif;
+    &:hover { background: var(--mv-boton); color: var(--mv-ion-suave); opacity: 1; }
+    &:active { transform: translateY(1px); }
+    &.texto { font-size: 11.5px; letter-spacing: .02em; }
+    svg { width: 16px; height: 16px; }
+  }
+  // Vista | Código: interruptor de dos posiciones
+  .md-vivo-modo {
+    flex: none; display: flex; padding: 2px; margin-left: 6px; border-radius: 7px;
+    border: 1px solid var(--mv-linea); background: var(--mv-fondo);
+    .md-vivo-boton { height: 24px; padding: 0 10px; border-radius: 5px; font-size: 12px; font-weight: 600; opacity: .75; }
+    .md-vivo-boton.activo { background: var(--mv-ion); color: var(--mv-barra); opacity: 1; box-shadow: 0 1px 3px var(--mv-sombra); }
+  }
+
+  // barra de estado (abajo)
+  .md-vivo-pie {
+    flex: none; display: flex; justify-content: space-between; gap: 16px; padding: 3px 12px;
+    background: var(--mv-barra); border-top: 1px solid var(--mv-linea);
+    color: var(--mv-suave); font: 12px "Segoe UI", system-ui, sans-serif; white-space: nowrap; overflow: hidden;
+  }
+
+  .md-vivo-contenedor { flex: 1; min-height: 0; }
+
+  .cm-editor { height: 100%; background: transparent; color: var(--mv-texto); }
+  .cm-editor.cm-focused { outline: none; }
+  .cm-scroller { font-family: "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.65; }
+  .cm-content {
+    max-width: var(--md-vivo-ancho, 820px);
+    margin: 0 auto;
+    padding: 40px 32px 50vh;
+    caret-color: var(--mv-texto);
+  }
+  // hoja: el documento como una página separada del fondo
+  &.hoja .cm-scroller { padding: 22px 20px 0; } // el espacio de arriba va aquí y no como margen de la hoja: CodeMirror no cuenta márgenes y los números de línea quedaban corridos
+  &.hoja.modo-codigo .cm-scroller { padding: 0; }
+  &.hoja .cm-content {
+    margin: 0 auto; padding: 40px 48px 50vh;
+    background: var(--mv-hoja); border: 1px solid var(--mv-linea); border-bottom: 0; border-radius: 10px 10px 0 0;
+    box-shadow: 0 6px 28px var(--mv-sombra);
+  }
+  &.hoja.modo-codigo .cm-content { margin: 0 auto; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 20px 28px 50vh; }
+  .cm-cursor { border-left-color: var(--mv-texto); }
+  .cm-selectionBackground, &.cm-focused .cm-selectionBackground { background: fade(@text-color-info, 25%) !important; }
+  .cm-activeLine { background: transparent; }
+  .cm-panels { background: @tool-panel-background-color; color: @text-color; border-color: var(--mv-borde); }
+  .cm-panels input, .cm-panels button { color: @text-color; background: @input-background-color; border: 1px solid var(--mv-borde); border-radius: 3px; }
+  .cm-searchMatch { background: fade(#e5c07b, 30%); }
+  .cm-searchMatch-selected { background: fade(#e5c07b, 60%); }
+
+  // modo código: monoespaciado y sin estilos
+  &.modo-codigo .cm-scroller { font-family: var(--mv-mono); font-size: 14px; line-height: 1.5; }
+
+  // títulos
+  .mv-h { font-weight: 700; letter-spacing: -.01em; }
+  .mv-h1 { font-size: 2.05em; line-height: 1.3; padding-top: .55em; color: var(--mv-h1); }
+  .mv-h2 { font-size: 1.55em; line-height: 1.3; padding-top: .5em; color: var(--mv-h2); }
+  .mv-h3 { font-size: 1.25em; padding-top: .35em; color: var(--mv-h3); }
+  .mv-h4 { font-size: 1.1em; color: var(--mv-h4); }
+  .mv-h5, .mv-h6 { font-size: 1em; color: var(--mv-suave); text-transform: uppercase; letter-spacing: .04em; }
+  .mv-oculta { display: none; }
+
+  .mv-negrita { font-weight: 700; color: var(--mv-negrita); }
+  .mv-cursiva { font-style: italic; color: var(--mv-cursiva); }
+  .mv-tachado { text-decoration: line-through; color: var(--mv-suave); }
+  .mv-codigo {
+    font-family: var(--mv-mono);
+    font-size: .88em;
+    color: var(--mv-codigo);
+    background: var(--mv-codigo-fondo);
+    border: 1px solid fade(@text-color-subtle, 18%);
+    border-radius: 5px;
+    padding: 1px 5px;
+  }
+
+  // enlaces
+  .mv-enlace, .mv-wiki { color: var(--mv-acento); cursor: pointer; text-decoration: underline; text-decoration-color: fade(@text-color-info, 40%); text-underline-offset: 3px; }
+  .mv-wiki { text-decoration-style: solid; }
+  .mv-roto { color: @text-color-warning; text-decoration-style: dashed; }
+  .mv-tag { color: var(--mv-acento); background: fade(@text-color-info, 12%); border-radius: 10px; padding: 0 6px; font-size: .9em; }
+
+  // listas y tareas
+  .mv-vineta { color: var(--mv-ion); display: inline-block; width: 1.1em; font-weight: 700; }
+  .mv-vineta1 { color: var(--mv-h2); }
+  .mv-vineta2 { color: var(--mv-h4); font-size: .8em; }
+  .mv-num-lista, .mv-num-lista * { color: var(--mv-ion) !important; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mv-casilla { accent-color: var(--mv-ion); margin: 0 6px 0 0; vertical-align: middle; cursor: pointer; transform: translateY(-1px); }
+  .mv-hecho { color: var(--mv-suave); text-decoration: line-through; }
+
+  // citas, reglas
+  .mv-cita { border-left: 3px solid var(--mv-ion); padding-left: 14px !important; color: var(--mv-suave); background: var(--mv-cita-fondo); font-style: italic; }
+
+  // recuadros de aviso (> [!note] Título): un color por tipo, fondo suave y título en negrita
+  .mv-callout { --co: var(--co-azul); background: color-mix(in srgb, var(--co) 11%, transparent); border-left: 3px solid var(--co); padding-left: 16px !important; padding-right: 16px !important; }
+  .mv-callout { color: var(--mv-texto); }
+  .mv-callout-titulo { color: var(--co); font-weight: 650; padding-top: 8px !important; border-top-right-radius: 6px; }
+  // el color de cita del resaltado de sintaxis no se aplica dentro del aviso (título del color del aviso, cuerpo normal)
+  .mv-callout span:not([class*="mv-"]) { color: inherit; font-style: normal; }
+  .mv-callout-fin { padding-bottom: 8px !important; border-bottom-right-radius: 6px; }
+  .mv-co-azul { --co: var(--co-azul); } .mv-co-cian { --co: var(--co-cian); } .mv-co-verde { --co: var(--co-verde); } .mv-co-amarillo { --co: var(--co-amarillo); }
+  .mv-co-naranja { --co: var(--co-naranja); } .mv-co-rojo { --co: var(--co-rojo); } .mv-co-morado { --co: var(--co-morado); } .mv-co-gris { --co: var(--co-gris); }
+  .mv-callout-icono { display: inline-flex; align-items: center; gap: 6px; margin-right: 6px; vertical-align: -3px; }
+  .mv-callout-icono svg { width: 17px; height: 17px; }
+  .mv-callout-nombre { font-weight: 650; }
+  .mv-callout-flecha { display: inline-flex; cursor: pointer; opacity: .8; transition: transform .12s; }
+  .mv-callout-flecha.abierto { transform: rotate(90deg); }
+  .mv-callout-flecha:hover { opacity: 1; }
+
+  // ==resaltado==, %%comentario%% (visible solo al editarlo) y notas al pie
+  .mv-resaltado { background: var(--mv-resaltado); border-radius: 3px; padding: 1px 0; }
+  .mv-comentario { color: var(--mv-marca); font-style: italic; }
+  .mv-nota-ref { color: var(--mv-acento); font-size: .72em; vertical-align: super; line-height: 0; cursor: pointer; }
+  .mv-nota-def { font-size: .92em; color: var(--mv-suave); }
+  .mv-nota-num { color: var(--mv-acento); font-size: .8em; vertical-align: super; margin-right: 6px; cursor: pointer; }
+  // inline-block (no block): ocupa una sola línea de verdad, sin líneas fantasma arriba y abajo, y el cursor la recorre normal
+  .mv-regla { border: 0; border-top: 2px solid fade(@text-color-subtle, 45%); margin: 0; display: inline-block; width: 100%; vertical-align: middle; }
+
+  // bloques de código
+  .mv-bloque-codigo { font-family: var(--mv-mono); font-size: .86em; background: var(--mv-codigo-fondo); padding-left: 16px !important; padding-right: 16px !important;
+    border-left: 1px solid fade(@text-color-subtle, 18%); border-right: 1px solid fade(@text-color-subtle, 18%); }
+  .mv-bloque-inicio { border-top-left-radius: 8px; border-top-right-radius: 8px; border-top: 1px solid fade(@text-color-subtle, 18%); }
+  .mv-bloque-fin { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; border-bottom: 1px solid fade(@text-color-subtle, 18%); }
+  .mv-valla { color: var(--mv-suave); }
+  // sin la línea activa: los ``` se ocultan y el lenguaje queda como etiqueta a la derecha
+  .mv-valla-oculta { font-size: .7em; line-height: 1.6; color: var(--mv-ion-suave); text-align: right; text-transform: uppercase; letter-spacing: .08em; }
+
+  // tablas
+  .mv-tabla { overflow-x: auto; padding: .4em 0; cursor: text; } // relleno y no margen: CodeMirror no cuenta márgenes (números de línea)
+  .mv-tabla table { border-collapse: separate; border-spacing: 0; font-size: .92em; line-height: 1.45; border: 1px solid fade(@text-color-subtle, 30%); border-radius: 8px; overflow: hidden; }
+  .mv-tabla th, .mv-tabla td { border: 0; border-bottom: 1px solid fade(@text-color-subtle, 18%); padding: 6px 12px; }
+  .mv-tabla tr:last-child td { border-bottom: 0; }
+  .mv-tabla th { background: var(--mv-codigo-fondo); font-weight: 600; color: var(--mv-h2); text-align: left; border-bottom: 1px solid fade(@text-color-subtle, 35%); }
+  .mv-tabla tbody tr:nth-child(even) td { background: fade(@text-color-subtle, 5%); }
+  .mv-tabla tbody tr:hover td { background: fade(@text-color-info, 9%); }
+  .mv-tabla code { font-family: var(--mv-mono); font-size: .9em; color: var(--mv-codigo); background: var(--mv-codigo-fondo); padding: 0 3px; border-radius: 3px; }
+
+  .mv-tabla-csv { max-height: 520px; overflow: auto; }
+  .mv-tabla-csv table { overflow: visible; } // la cabecera fija necesita que la tabla no recorte
+  .mv-tabla-csv th { background: var(--mv-codigo-fondo); } // cabecera normal: fija tapaba las filas
+  // vista de tabla: se encoge al ancho de la nota y el texto largo salta de línea (en crudo, en cambio, las filas siguen de largo)
+  .mv-tabla-csv table { width: 100%; }
+  .mv-tabla-csv td, .mv-tabla-csv th { white-space: normal; vertical-align: top; overflow-wrap: break-word; word-break: normal; } // CodeMirror hereda "anywhere": cortaba palabras a la mitad
+  .mv-tabla-csv .mv-num { white-space: nowrap; }
+  .mv-tabla-csv .mv-fila-num { width: 1%; white-space: nowrap; text-align: right; color: var(--mv-suave) !important; font-variant-numeric: tabular-nums; font-size: .85em; padding-right: 8px; border-right: 1px solid fade(@text-color-subtle, 18%); }
+  .mv-tabla .mv-num { text-align: right; font-variant-numeric: tabular-nums; }
+  &.arcoiris .mv-tabla-csv { .arco(mv-c); }
+  // csv en crudo: color por columna (gana al color de código) y filas de largo, sin cortar
+  .cm-line.mv-csv-crudo { white-space: pre; overflow: hidden; }
+  // número de fila dentro del bloque en crudo: fijo a la izquierda al desplazar, con fondo para tapar el texto que pasa detrás
+  .cm-content .cm-line.mv-csv-crudo { padding-left: 0 !important; } // el margen izquierdo lo pone el número (si no, el texto se ve detrás al desplazar)
+  .mv-csv-n { position: sticky; left: -1px; z-index: 1; display: inline-block; box-sizing: content-box; min-width: 3.2ch; padding: 0 1ch 0 12px; margin-right: 1ch; text-align: right;
+    color: var(--mv-suave); border-right: 1px solid fade(@text-color-subtle, 25%); background: linear-gradient(var(--mv-codigo-fondo), var(--mv-codigo-fondo)), var(--mv-hoja); user-select: none; }
+  &.modo-codigo .mv-csv-n { background: linear-gradient(var(--mv-codigo-fondo), var(--mv-codigo-fondo)), var(--mv-fondo); }
+  .cm-line.mv-csv-crudo::after { content: ''; display: inline-block; width: var(--mv-csv-extra, 0ch); } // relleno: solo alarga el desplazamiento // el bloque se desplaza solo, no todo el documento (lib/csvcrudo.js)
+  &.arcoiris .mv-csv-crudo { .arco(mv-k); [class^="mv-k"] * { color: inherit !important; } }
+  .mv-k-sep { color: var(--mv-suave) !important; opacity: .6; }
+  .mv-csv-mas { color: var(--mv-suave); font-size: .85em; padding: 4px 2px; }
+
+  // propiedades (frontmatter)
+  .mv-propiedades { border: 1px solid var(--mv-borde); border-radius: 6px; padding: 8px 12px; font-size: .88em; cursor: text; }
+  .mv-propiedades-caja { padding-bottom: .8em; }
+  .mv-prop-titulo { color: var(--mv-ion); font-size: .85em; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .mv-propiedades table { border-collapse: collapse; }
+  .mv-propiedades td { padding: 2px 10px 2px 0; vertical-align: top; }
+  .mv-prop-clave { color: var(--mv-suave); white-space: nowrap; }
+  .mv-prop-valor { background: var(--mv-codigo-fondo); border-radius: 10px; padding: 0 8px; margin-right: 4px; display: inline-block; }
+
+  // imágenes
+  .mv-imagen { display: inline-block; max-width: 100%; vertical-align: bottom; padding: .25em 0; position: relative; line-height: 0; }
+  // con el cursor en la línea: el Markdown arriba y la imagen en su propio renglón debajo
+  .mv-imagen.mv-bajo-codigo { display: block; width: fit-content; }
+  .mv-img-barra { position: absolute; top: calc(.25em + 8px); right: 8px; display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: fade(@base-background-color, 88%); border: 1px solid var(--mv-borde); box-shadow: 0 2px 8px rgba(0,0,0,.25); opacity: 0; transition: opacity .12s; }
+  .mv-img-boton { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: @text-color; cursor: pointer; padding: 0; }
+  .mv-img-boton:hover { background: fade(@text-color, 12%); }
+  .mv-img-boton svg { width: 17px; height: 17px; }
+  .mv-img-esquina { position: absolute; right: 2px; bottom: calc(.25em + 2px); width: 16px; height: 16px; cursor: nwse-resize; opacity: 0; transition: opacity .12s;
+    border-right: 3px solid rgba(255,255,255,.95); border-bottom: 3px solid rgba(255,255,255,.95); border-bottom-right-radius: 5px; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.9)); }
+  .mv-imagen:hover .mv-img-barra, .mv-imagen:hover .mv-img-esquina, .mv-img-cambiando .mv-img-esquina { opacity: 1; }
+  .mv-img-cambiando img { outline: 2px solid var(--mv-acento); }
+  .mv-imagen img { max-width: 100%; height: auto; border-radius: 6px; display: block; image-rendering: -webkit-optimize-contrast; cursor: context-menu; }
+}
+
+
+// visor de imagen ampliada (va en <body>, fuera de .md-vivo)
+.mv-visor { position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, .82); display: flex; align-items: center; justify-content: center; cursor: zoom-out; overflow: auto; }
+.mv-visor img { max-width: 94vw; max-height: 94vh; border-radius: 6px; box-shadow: 0 12px 40px rgba(0, 0, 0, .6); cursor: zoom-in; }
+.mv-visor.real { align-items: flex-start; justify-content: flex-start; }
+.mv-visor.real img { max-width: none; max-height: none; cursor: zoom-out; margin: 20px; }
